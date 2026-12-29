@@ -9,7 +9,7 @@ PUBLISH FOR FREE WITH GITHUB PAGES
 4. Under Build and deployment, choose Deploy from a branch.
 5. Choose branch main and folder /(root), then Save.
 6. Wait for the published link shown on the Pages screen. It will look like:
-   https://YOUR-USERNAME.github.io/amaira-bloom/
+ https://amairakapoor999-dev.github.io/2027-tracker/
 
 ADD TO IPHONE
 1. Open the published link in Safari.
