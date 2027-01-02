@@ -1,1 +1,2105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 BLOOM — Amaira's Life Planner</title>
+  <!-- Google Fonts: Fraunces, Manrope, Doto, Playfair Display, Inter, Space Mono, Cormorant Garamond, DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@400;500;700&family=Doto:wght@600;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
+  <style>
+    :root {
+      --bg-1: #5B141F;
+      --bg-2: #F5EFE2;
+      --accent: #7A1C2A;
+      --accent-soft: rgba(122, 28, 42, 0.12);
+      --ink: #2C1518;
+      --ink-muted: #6C4E52;
+      --glass-bg: rgba(250, 245, 236, 0.78);
+      --glass-strong: rgba(252, 248, 240, 0.9);
+      --glass-border: rgba(91, 20, 31, 0.16);
+      --shadow-soft: 0 12px 32px -10px rgba(44, 21, 24, 0.16);
+      --font-head: 'Fraunces', serif;
+      --font-body: 'Manrope', sans-serif;
+      --font-num: 'Doto', monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 248, 234, 0.65), transparent 45%),
+        linear-gradient(140deg, var(--bg-1) 0%, #8C3B45 28%, var(--bg-2) 72%, #EAE0CC 100%);
+      background-attachment: fixed;
+      background-size: cover;
+      overflow-x: hidden;
+    }
+
+    body.sage-mode {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 250, 238, 0.7), transparent 45%),
+        linear-gradient(140deg, var(--bg-1) 0%, #7C9281 32%, var(--bg-2) 75%, #EAE0CC 100%);
+    }
+
+    body.custom-bg {
+      background-image: var(--custom-bg-url);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    h1, h2, h3, .font-head {
+      font-family: var(--font-head);
+    }
+
+    .font-num {
+      font-family: var(--font-num);
+      letter-spacing: -0.02em;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .glass-strong {
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FBF7EF;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-primary:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -6px rgba(44, 21, 24, 0.35);
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.52);
+      color: var(--ink);
+      border: 1px solid var(--glass-border);
+      transition: background 0.16s ease, transform 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.8);
+    }
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    .page-enter {
+      animation: pageFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes tickBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.22); }
+      65% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .bounce-tick {
+      animation: tickBounce 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(0.7); opacity: 0; }
+      60% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .badge-pop {
+      animation: badgePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .nav-item {
+      transition: all 0.18s ease;
+    }
+    .nav-item.active {
+      background: var(--accent);
+      color: #FBF7EF;
+      box-shadow: 0 8px 18px -8px rgba(44, 21, 24, 0.45);
+    }
+    .nav-item:not(.active):hover {
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .polaroid {
+      background: #FFFDF8;
+      padding: 8px 8px 24px 8px;
+      border: 1px solid rgba(44, 21, 24, 0.12);
+      box-shadow: 0 8px 20px -10px rgba(44, 21, 24, 0.28);
+      transition: transform 0.2s ease;
+    }
+    .polaroid:hover {
+      transform: translateY(-3px) rotate(-0.5deg);
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Thin custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(91, 20, 31, 0.25); border-radius: 999px; }
+
+    /* Mood dot colors */
+    .mood-legendary { background: #7A1C2A; color: #FFF8EE; }
+    .mood-good { background: #4E6455; color: #FFF8EE; }
+    .mood-normal { background: #C8B59B; color: #2C1518; }
+    .mood-bad { background: #3E3A47; color: #FFF8EE; }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="cloud-auth-screen" style="position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,#5B141F,#8C3B45 45%,#F5EFE2);">
+    <div style="width:100%;max-width:420px;background:#fbf7ef;border:1px solid rgba(91,20,31,.15);border-radius:28px;padding:28px;color:#2C1518;box-shadow:0 20px 60px rgba(0,0,0,.18);font-family:Manrope,sans-serif;">
+      <div style="font-family:Fraunces,serif;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#7A1C2A;">2027 · BLOOM</div>
+      <h1 style="font-family:Fraunces,serif;font-size:34px;margin:8px 0 4px;">Your planner, everywhere.</h1>
+      <p style="font-size:13px;line-height:1.6;opacity:.75;margin:0 0 20px;">Sign in with the same account on your iPhone and MacBook to keep your planner synced.</p>
+      <label style="display:block;font-size:12px;font-weight:700;margin:12px 0 6px;">Email</label>
+      <input id="cloud-email" type="email" autocomplete="email" placeholder="you@example.com" style="width:100%;padding:13px;border:1px solid #ddcfc4;border-radius:12px;background:white;color:#2C1518;outline:none;">
+      <label style="display:block;font-size:12px;font-weight:700;margin:12px 0 6px;">Password</label>
+      <input id="cloud-password" type="password" autocomplete="current-password" placeholder="At least 6 characters" style="width:100%;padding:13px;border:1px solid #ddcfc4;border-radius:12px;background:white;color:#2C1518;outline:none;">
+      <button id="cloud-signin" style="width:100%;margin-top:18px;padding:13px;border:0;border-radius:13px;background:#5B141F;color:white;font-weight:700;cursor:pointer;">Sign in</button>
+      <button id="cloud-signup" style="width:100%;margin-top:9px;padding:12px;border:1px solid #5B141F;border-radius:13px;background:transparent;color:#5B141F;font-weight:700;cursor:pointer;">Create account</button>
+      <p id="cloud-auth-message" role="status" style="font-size:12px;line-height:1.5;margin:14px 0 0;opacity:.8;"></p>
+    </div>
+  </div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 hidden glass-strong rounded-2xl px-4 py-3 text-sm font-medium flex items-center gap-3 shadow-xl border border-current/10">
+    <span id="toast-icon" class="w-6 h-6 rounded-full flex items-center justify-center btn-primary text-xs">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    </span>
+    <span id="toast-text">Saved</span>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+    <div id="modal-card" class="glass-strong rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 relative badge-pop">
+      <button id="modal-close" class="absolute top-4 right-4 w-9 h-9 rounded-full btn-ghost flex items-center justify-center" aria-label="Close modal">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-7 py-4 md:py-6 flex flex-col lg:flex-row gap-4 md:gap-6 min-h-screen pb-24 lg:pb-8">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 glass rounded-3xl p-5 sticky top-6 self-start max-h-[calc(100vh-3rem)] overflow-y-auto">
+      <div class="mb-6 pb-5 border-b border-black/10">
+        <div class="font-num text-3xl font-extrabold tracking-tight" style="color: var(--accent);">2027</div>
+        <div class="font-head italic text-sm tracking-[0.22em] uppercase mt-0.5" style="color: var(--ink-muted);" id="sidebar-word">BLOOM</div>
+        <div class="text-xs mt-2 opacity-70">Editorial Life Planner</div>
+      </div>
+
+      <nav id="sidebar-nav" class="flex flex-col gap-1.5 flex-1"></nav>
+
+      <div class="mt-6 pt-4 border-t border-black/10 flex flex-col gap-2">
+        <button onclick="quickToggleTheme()" class="btn-ghost w-full rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between">
+          <span id="theme-toggle-label">Switch to Sage</span>
+          <span class="w-4 h-4 rounded-full border border-black/20" id="theme-swatch" style="background: #4E6455;"></span>
+        </button>
+        <div class="text-[11px] opacity-60 text-center pt-1">Auto-saved in browser</div>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Bar -->
+    <header class="lg:hidden glass rounded-2xl px-4 py-3 flex items-center justify-between sticky top-2 z-30">
+      <div class="flex items-baseline gap-2">
+        <span class="font-num text-2xl font-extrabold" style="color: var(--accent);">2027</span>
+        <span class="font-head italic text-xs tracking-[0.2em] uppercase opacity-70">BLOOM</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="quickToggleTheme()" class="btn-ghost rounded-xl px-2.5 py-1.5 text-xs font-semibold">Theme</button>
+        <button onclick="toggleMobileMenu()" class="btn-primary rounded-xl p-2" aria-label="Open menu">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-drawer" class="fixed inset-0 z-40 hidden lg:hidden">
+      <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="toggleMobileMenu()"></div>
+      <div class="relative w-72 max-w-[85vw] h-full glass-strong p-5 overflow-y-auto flex flex-col">
+        <div class="flex items-center justify-between mb-5 pb-4 border-b border-black/10">
+          <div>
+            <div class="font-num text-3xl font-extrabold" style="color: var(--accent);">2027</div>
+            <div class="font-head italic text-xs tracking-[0.2em] uppercase opacity-70">BLOOM</div>
+          </div>
+          <button onclick="toggleMobileMenu()" class="btn-ghost rounded-full p-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <nav id="mobile-nav" class="flex flex-col gap-1.5 flex-1"></nav>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 flex flex-col gap-4 md:gap-5">
+      <!-- Persistent Top Header Stats -->
+      <div class="glass rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="text-[11px] uppercase tracking-[0.18em] font-semibold opacity-65" id="live-date-label">Loading date...</div>
+          <h1 class="font-head text-2xl sm:text-3xl md:text-4xl font-semibold mt-0.5 leading-tight" id="greeting-heading">Good afternoon, Amaira</h1>
+          <p class="text-sm opacity-75 mt-1">My word for 2027 is <span class="font-head italic font-semibold" style="color: var(--accent);" id="header-word">Bloom</span></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div class="glass-strong rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: var(--accent);"></span>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider opacity-60 font-semibold">Streak</div>
+              <div class="font-num text-lg font-extrabold leading-none" id="stat-streak">0d</div>
+            </div>
+          </div>
+
+          <div class="glass-strong rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider opacity-60 font-semibold">Points</div>
+              <div class="font-num text-lg font-extrabold leading-none" id="stat-points">0</div>
+            </div>
+          </div>
+
+          <div class="glass-strong rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider opacity-60 font-semibold">Level</div>
+              <div class="font-num text-lg font-extrabold leading-none" id="stat-level">1</div>
+            </div>
+          </div>
+
+          <div id="daily-complete-badge" class="hidden rounded-2xl px-3.5 py-2 btn-primary text-xs font-bold uppercase tracking-wider badge-pop">
+            Day Completed
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Daily Progress Bar -->
+      <div class="glass rounded-2xl px-4 py-3 flex items-center gap-4">
+        <div class="text-xs font-semibold uppercase tracking-wider opacity-70 whitespace-nowrap">Today</div>
+        <div class="flex-1 h-2.5 rounded-full bg-black/10 overflow-hidden">
+          <div id="global-progress-fill" class="h-full rounded-full transition-all duration-500 ease-out" style="width: 0%; background: var(--accent);"></div>
+        </div>
+        <div class="font-num text-sm font-bold whitespace-nowrap" id="global-progress-label">0%</div>
+      </div>
+
+      <!-- View Container -->
+      <section id="view-container" class="page-enter"></section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Quick Nav -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 glass-strong border-t border-black/10 px-2 py-2 flex items-center justify-around z-30">
+    <button onclick="navigate('today')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold mobile-tab" data-tab="today">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2"/></svg>
+      Today
+    </button>
+    <button onclick="navigate('goals')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold mobile-tab" data-tab="goals">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      Goals
+    </button>
+    <button onclick="navigate('calendar')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold mobile-tab" data-tab="calendar">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Calendar
+    </button>
+    <button onclick="navigate('brain')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold mobile-tab" data-tab="brain">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3a6 6 0 00-6 6c0 2.5 1.5 4.2 3 5.5V17h6v-2.5c1.5-1.3 3-3 3-5.5a6 6 0 00-6-6z"/><path d="M9 21h6"/></svg>
+      Dump
+    </button>
+    <button onclick="navigate('settings')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold mobile-tab" data-tab="settings">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Set
+    </button>
+  </nav>
+
+  <script>
+    /* =========================================================
+       2027 BLOOM — STATE & LOCAL STORAGE
+    ========================================================= */
+    const STORAGE_KEY = 'amaira_2027_bloom_v1';
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const STICKER_CATALOG = [
+      { id: 'bloom_start', name: 'First Bloom', desc: 'Open your 2027 planner and begin.', rule: () => true, shape: 'flower' },
+      { id: 'first_habit', name: 'Gentle Start', desc: 'Complete your first daily habit.', rule: (s) => getTotalHabitsDone(s) >= 1, shape: 'spark' },
+      { id: 'consistency_3', name: 'Consistency Queen', desc: 'Log 3 or more completed habits.', rule: (s) => getTotalHabitsDone(s) >= 3, shape: 'crown' },
+      { id: 'trivia_spark', name: 'Trivia Spark', desc: 'Tick the Trivias habit.', rule: (s) => hasHabitDoneByName(s, 'trivia'), shape: 'diamond' },
+      { id: 'self_care_era', name: 'Self-Care Era', desc: 'Tick the Self-care habit.', rule: (s) => hasHabitDoneByName(s, 'self-care'), shape: 'arch' },
+      { id: 'todo_sweeper', name: 'Clean Sweep', desc: 'Finish every to-do on a day.', rule: (s) => s.meta.cleanSweeps >= 1, shape: 'check' },
+      { id: 'cinema_buff', name: 'Cinema Buff', desc: 'Log a movie watched.', rule: (s) => s.logs.movies.length >= 1, shape: 'frame' },
+      { id: 'bookworm', name: 'Bookworm', desc: 'Log a book read.', rule: (s) => s.logs.books.length >= 1, shape: 'book' },
+      { id: 'cry_honest', name: 'Soft Heart', desc: 'Log a cry honestly in Cry Tracker.', rule: (s) => s.logs.cries.length >= 1, shape: 'drop' },
+      { id: 'memory_keeper', name: 'Memory Keeper', desc: 'Upload a Picture of the Day.', rule: (s) => getAllPhotos(s).length >= 1, shape: 'camera' },
+      { id: 'chaos_poet', name: 'Chaos Poet', desc: 'Add a note or photo to Brain Dump.', rule: (s) => s.brainDump.length >= 1, shape: 'star' },
+      { id: 'proud_soul', name: 'Proud of Myself', desc: 'Add a monthly achievement.', rule: (s) => getTotalAchievements(s) >= 1, shape: 'ribbon' }
+    ];
+
+    const DEFAULT_STATE = {
+      profile: {
+        name: 'Amaira',
+        word: 'Bloom'
+      },
+      settings: {
+        themePreset: 'maroon', // 'maroon' | 'sage' | 'custom'
+        color1: '#5B141F',
+        color2: '#F5EFE2',
+        fontPack: 'editorial', // 'editorial' | 'playfair' | 'cormorant'
+        customBgUrl: '',
+        testUnlockCapsule: false
+      },
+      meta: {
+        points: 0,
+        cleanSweeps: 0,
+        unlockedStickers: ['bloom_start']
+      },
+      goals: [
+        { id: 'g1', title: 'Be consistent', progress: 0, target: 100, unit: '%', note: '' },
+        { id: 'g2', title: 'Be true to yourself', progress: 0, target: 100, unit: '%', note: '' },
+        { id: 'g3', title: 'Eat healthy and be fit', progress: 0, target: 100, unit: '%', note: '' }
+      ],
+      habits: [
+        { id: 'h1', title: 'Study / productivity' },
+        { id: 'h2', title: 'Self-care' },
+        { id: 'h3', title: 'Eating habits' },
+        { id: 'h4', title: 'Trivias (Wordle, etc.)' }
+      ],
+      rewards: [
+        'Buy a new lipgloss',
+        'Pick a cute t-shirt',
+        'Uninterrupted cozy movie night',
+        'Iced coffee treat',
+        'Paint your nails with a fresh shade',
+        '30 minutes of guilt-free scrolling',
+        'Order your favourite snack'
+      ],
+      days: {
+        // 'YYYY-MM-DD': { todos: [{id, text, done}], habits: {h1: true}, mood: 'legendary'|'good'|'normal'|'bad'|'', journal: '', song: '', photos: [{id, dataUrl, caption}] }
+      },
+      calendarEvents: {
+        // 'YYYY-MM-DD': [{id, title, time}]
+      },
+      logs: {
+        cries: [],   // {id, date, reason, vibe}
+        movies: [],  // {id, title, date, rating, notes}
+        tv: [],      // {id, title, seasons, rating, notes}
+        books: []    // {id, title, author, rating, notes}
+      },
+      brainDump: [], // {id, tag, title, text, photo, date}
+      achievements: {
+        // '2027-01': [{id, text}]
+      },
+      customPages: [
+        // {id, title, content}
+      ]
+    };
+
+    let state = loadState();
+    let currentRoute = 'today';
+    let selectedDate = getTodayISO();
+    let calendarCursor = { year: 2027, month: 0 }; // January 2027
+    let selectedMonthKey = '2027-01';
+    let brainFilter = 'All';
+    let wrappedIndex = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return deepMerge(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function deepMerge(target, source) {
+      for (const key in source) {
+        if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key]) && target[key]) {
+          deepMerge(target[key], source[key]);
+        } else {
+          target[key] = source[key];
+        }
+      }
+      return target;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage almost full — try removing a large photo');
+      }
+      checkStickerUnlocks();
+      updateHeaderStats();
+      if (typeof queueCloudSave === 'function') queueCloudSave();
+    }
+
+    function ensureDay(iso) {
+      if (!state.days[iso]) {
+        state.days[iso] = { todos: [], habits: {}, mood: '', journal: '', song: '', photos: [] };
+      }
+      if (!Array.isArray(state.days[iso].photos)) state.days[iso].photos = [];
+      if (!Array.isArray(state.days[iso].todos)) state.days[iso].todos = [];
+      if (!state.days[iso].habits) state.days[iso].habits = {};
+      return state.days[iso];
+    }
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    /* =========================================================
+       HELPERS & STATS
+    ========================================================= */
+    function getTotalHabitsDone(s = state) {
+      let total = 0;
+      Object.values(s.days).forEach(d => {
+        if (d.habits) total += Object.values(d.habits).filter(Boolean).length;
+      });
+      return total;
+    }
+
+    function hasHabitDoneByName(s, keyword) {
+      const target = s.habits.find(h => h.title.toLowerCase().includes(keyword));
+      if (!target) return false;
+      return Object.values(s.days).some(d => d.habits && d.habits[target.id]);
+    }
+
+    function getHabitStreak(habitId) {
+      let streak = 0;
+      const cursor = new Date(selectedDate + 'T12:00:00');
+      for (let i = 0; i < 365; i++) {
+        const iso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+        if (state.days[iso] && state.days[iso].habits && state.days[iso].habits[habitId]) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function getWeeklyStreak() {
+      let streak = 0;
+      const cursor = new Date(getTodayISO() + 'T12:00:00');
+      for (let i = 0; i < 365; i++) {
+        const iso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+        const d = state.days[iso];
+        const anyHabit = d && d.habits && Object.values(d.habits).some(Boolean);
+        const anyTodo = d && d.todos && d.todos.some(t => t.done);
+        if (anyHabit || anyTodo) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function getAllPhotos(s = state) {
+      const arr = [];
+      Object.entries(s.days).forEach(([date, d]) => {
+        (d.photos || []).forEach(p => arr.push({ ...p, date }));
+      });
+      return arr.sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function getTotalAchievements(s = state) {
+      return Object.values(s.achievements).reduce((acc, list) => acc + (list?.length || 0), 0);
+    }
+
+    function checkStickerUnlocks() {
+      let newlyUnlocked = null;
+      STICKER_CATALOG.forEach(st => {
+        if (!state.meta.unlockedStickers.includes(st.id) && st.rule(state)) {
+          state.meta.unlockedStickers.push(st.id);
+          state.meta.points += 50;
+          newlyUnlocked = st;
+        }
+      });
+      if (newlyUnlocked) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        showToast(`Sticker unlocked: ${newlyUnlocked.name} (+50 pts)`);
+        fireConfetti();
+      }
+    }
+
+    function getMoodLabel(m) {
+      if (m === 'legendary') return 'Legendary Day';
+      if (m === 'good') return 'Good Day';
+      if (m === 'normal') return 'Normal / Uneventful';
+      if (m === 'bad') return 'Bad Day';
+      return 'Unrated';
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* =========================================================
+       THEME & FONTS
+    ========================================================= */
+    function applyThemeAndFonts() {
+      const r = document.documentElement.style;
+      const { themePreset, color1, color2, fontPack, customBgUrl } = state.settings;
+
+      if (themePreset === 'sage') {
+        r.setProperty('--bg-1', '#4E6455');
+        r.setProperty('--bg-2', '#F5EFE2');
+        r.setProperty('--accent', '#3E5445');
+        r.setProperty('--accent-soft', 'rgba(78, 100, 85, 0.14)');
+        r.setProperty('--ink', '#1C2620');
+        r.setProperty('--ink-muted', '#4D5E53');
+        document.body.classList.add('sage-mode');
+        document.getElementById('theme-toggle-label').textContent = 'Switch to Maroon';
+        document.getElementById('theme-swatch').style.background = '#5B141F';
+      } else if (themePreset === 'custom') {
+        r.setProperty('--bg-1', color1);
+        r.setProperty('--bg-2', color2);
+        r.setProperty('--accent', color1);
+        document.body.classList.remove('sage-mode');
+        document.getElementById('theme-toggle-label').textContent = 'Switch to Sage';
+        document.getElementById('theme-swatch').style.background = '#4E6455';
+      } else {
+        r.setProperty('--bg-1', '#5B141F');
+        r.setProperty('--bg-2', '#F5EFE2');
+        r.setProperty('--accent', '#7A1C2A');
+        r.setProperty('--accent-soft', 'rgba(122, 28, 42, 0.12)');
+        r.setProperty('--ink', '#2C1518');
+        r.setProperty('--ink-muted', '#6C4E52');
+        document.body.classList.remove('sage-mode');
+        document.getElementById('theme-toggle-label').textContent = 'Switch to Sage';
+        document.getElementById('theme-swatch').style.background = '#4E6455';
+      }
+
+      if (customBgUrl) {
+        r.setProperty('--custom-bg-url', `url("${customBgUrl}")`);
+        document.body.classList.add('custom-bg');
+      } else {
+        document.body.classList.remove('custom-bg');
+      }
+
+      if (fontPack === 'playfair') {
+        r.setProperty('--font-head', "'Playfair Display', serif");
+        r.setProperty('--font-body', "'Inter', sans-serif");
+        r.setProperty('--font-num', "'Space Mono', monospace");
+      } else if (fontPack === 'cormorant') {
+        r.setProperty('--font-head', "'Cormorant Garamond', serif");
+        r.setProperty('--font-body', "'DM Sans', sans-serif");
+        r.setProperty('--font-num', "'Doto', monospace");
+      } else {
+        r.setProperty('--font-head', "'Fraunces', serif");
+        r.setProperty('--font-body', "'Manrope', sans-serif");
+        r.setProperty('--font-num', "'Doto', monospace");
+      }
+
+      document.getElementById('sidebar-word').textContent = state.profile.word.toUpperCase();
+      document.getElementById('header-word').textContent = state.profile.word;
+    }
+
+    function quickToggleTheme() {
+      state.settings.themePreset = state.settings.themePreset === 'sage' ? 'maroon' : 'sage';
+      applyThemeAndFonts();
+      saveState();
+      showToast(state.settings.themePreset === 'sage' ? 'Sage & Beige theme active' : 'Maroon & Beige theme active');
+    }
+
+    /* =========================================================
+       TOAST, MODAL & CONFETTI
+    ========================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function openModal(html) {
+      const ov = document.getElementById('modal-overlay');
+      document.getElementById('modal-content').innerHTML = html;
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+    }
+
+    function closeModal() {
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    }
+
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#7A1C2A', '#F5EFE2', '#4E6455', '#D4A373', '#9E2A2B', '#E9C46A'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        r: 4 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 130) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    /* =========================================================
+       NAVIGATION
+    ========================================================= */
+    function getNavItems() {
+      const base = [
+        { id: 'today', label: 'Today', icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2"/>' },
+        { id: 'goals', label: 'Goals', icon: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' },
+        { id: 'calendar', label: 'Calendar', icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>' },
+        { id: 'year', label: 'Year in Dots', icon: '<circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/>' },
+        { id: 'culture', label: 'Culture & Logs', icon: '<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>' },
+        { id: 'brain', label: 'Brain Dump', icon: '<path d="M12 3a6 6 0 00-6 6c0 2.5 1.5 4.2 3 5.5V17h6v-2.5c1.5-1.3 3-3 3-5.5a6 6 0 00-6-6z"/><path d="M9 21h6"/>' },
+        { id: 'monthly', label: 'Monthly Reset', icon: '<path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/>' },
+        { id: 'stickers', label: 'Stickers Vault', icon: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5"/>' },
+        { id: 'capsule', label: 'Time Capsule', icon: '<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>' },
+        { id: 'settings', label: 'Settings', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>' }
+      ];
+      state.customPages.forEach(cp => {
+        base.splice(base.length - 1, 0, {
+          id: 'custom:' + cp.id,
+          label: cp.title,
+          icon: '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/>'
+        });
+      });
+      return base;
+    }
+
+    function renderNav() {
+      const items = getNavItems();
+      const html = items.map(it => `
+        <button onclick="navigate('${it.id}')" class="nav-item ${currentRoute === it.id ? 'active' : ''} w-full rounded-2xl px-3.5 py-2.5 text-sm font-medium flex items-center gap-3 text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${it.icon}</svg>
+          <span class="truncate">${escapeHtml(it.label)}</span>
+        </button>
+      `).join('');
+      document.getElementById('sidebar-nav').innerHTML = html;
+      document.getElementById('mobile-nav').innerHTML = html;
+
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        const active = btn.dataset.tab === currentRoute;
+        btn.style.color = active ? 'var(--accent)' : 'var(--ink-muted)';
+      });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-drawer').classList.toggle('hidden');
+    }
+
+    function navigate(route) {
+      currentRoute = route;
+      document.getElementById('mobile-drawer').classList.add('hidden');
+      renderNav();
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeaderStats() {
+      const now = new Date();
+      const hr = now.getHours();
+      const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+      document.getElementById('greeting-heading').textContent = `${greet}, ${state.profile.name}`;
+      document.getElementById('live-date-label').textContent = new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const d = ensureDay(selectedDate);
+      const totalHabits = state.habits.length;
+      const doneHabits = state.habits.filter(h => d.habits[h.id]).length;
+      const totalTodos = d.todos.length;
+      const doneTodos = d.todos.filter(t => t.done).length;
+      const denom = totalHabits + totalTodos;
+      const pct = denom > 0 ? Math.round(((doneHabits + doneTodos) / denom) * 100) : 0;
+
+      document.getElementById('global-progress-fill').style.width = `${pct}%`;
+      document.getElementById('global-progress-label').textContent = `${pct}%`;
+
+      document.getElementById('stat-streak').textContent = `${getWeeklyStreak()}d`;
+      document.getElementById('stat-points').textContent = state.meta.points.toLocaleString();
+      document.getElementById('stat-level').textContent = Math.max(1, Math.floor(state.meta.points / 150) + 1);
+
+      const badge = document.getElementById('daily-complete-badge');
+      if (denom > 0 && pct === 100) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+    }
+
+    /* =========================================================
+       VIEW ROUTER
+    ========================================================= */
+    function renderView() {
+      const vc = document.getElementById('view-container');
+      vc.classList.remove('page-enter');
+      void vc.offsetWidth;
+      vc.classList.add('page-enter');
+
+      if (currentRoute === 'today') return renderToday(vc);
+      if (currentRoute === 'goals') return renderGoals(vc);
+      if (currentRoute === 'calendar') return renderCalendar(vc);
+      if (currentRoute === 'year') return renderYearDots(vc);
+      if (currentRoute === 'culture') return renderCulture(vc);
+      if (currentRoute === 'brain') return renderBrainDump(vc);
+      if (currentRoute === 'monthly') return renderMonthlyReset(vc);
+      if (currentRoute === 'stickers') return renderStickers(vc);
+      if (currentRoute === 'capsule') return renderCapsule(vc);
+      if (currentRoute === 'settings') return renderSettings(vc);
+      if (currentRoute.startsWith('custom:')) {
+        const id = currentRoute.replace('custom:', '');
+        return renderCustomPage(vc, id);
+      }
+    }
+
+    /* =========================================================
+       1. TODAY VIEW
+    ========================================================= */
+    function renderToday(vc) {
+      const d = ensureDay(selectedDate);
+      const moodOptions = [
+        { id: 'legendary', label: 'Legendary Day', cls: 'mood-legendary' },
+        { id: 'good', label: 'Good Day', cls: 'mood-good' },
+        { id: 'normal', label: 'Normal / Uneventful', cls: 'mood-normal' },
+        { id: 'bad', label: 'Bad Day', cls: 'mood-bad' }
+      ];
+
+      vc.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold uppercase tracking-wider opacity-70">Viewing Day</label>
+            <input type="date" value="${selectedDate}" onchange="changeSelectedDate(this.value)" class="glass-strong rounded-xl px-3 py-1.5 text-sm font-medium outline-none" />
+          </div>
+          <button onclick="openRewardSpinner()" class="btn-primary rounded-2xl px-4 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/></svg>
+            Spin Random Reward
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 md:gap-5">
+          <!-- Left 2 cols: Habits + To-Dos -->
+          <div class="xl:col-span-2 flex flex-col gap-4 md:gap-5">
+            <!-- Habits -->
+            <div class="glass rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="font-head text-xl font-semibold">Daily Habits</h2>
+                  <p class="text-xs opacity-65">Every tick earns +15 points & builds your streak.</p>
+                </div>
+                <button onclick="addHabitPrompt()" class="btn-ghost rounded-xl px-3 py-1.5 text-xs font-semibold">+ Add Habit</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${state.habits.map(h => {
+                  const done = !!d.habits[h.id];
+                  const st = getHabitStreak(h.id);
+                  return `
+                    <div id="habit-card-${h.id}" class="glass-strong rounded-2xl p-4 flex items-center justify-between gap-3 transition-all ${done ? 'ring-2' : ''}" style="${done ? '--tw-ring-color: var(--accent);' : ''}">
+                      <button onclick="toggleHabit('${h.id}')" class="flex items-center gap-3 text-left flex-1 min-w-0">
+                        <span class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition-all" style="border-color: var(--accent); ${done ? 'background: var(--accent); color: #FBF7EF;' : ''}">
+                          ${done ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                        </span>
+                        <div class="min-w-0">
+                          <div class="text-sm font-semibold truncate ${done ? 'line-through opacity-60' : ''}">${escapeHtml(h.title)}</div>
+                          <div class="text-[11px] opacity-65 font-num">${st}d streak</div>
+                        </div>
+                      </button>
+                      <button onclick="deleteHabit('${h.id}')" class="opacity-40 hover:opacity-100 p-1" title="Delete habit">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- To-Do List -->
+            <div class="glass rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="font-head text-xl font-semibold">Today's Priorities</h2>
+                  <p class="text-xs opacity-65">Finish all to-dos to trigger confetti & a reward pop-up.</p>
+                </div>
+                <span class="font-num text-xs font-bold opacity-75">${d.todos.filter(t => t.done).length}/${d.todos.length}</span>
+              </div>
+              <form onsubmit="addTodo(event)" class="flex gap-2 mb-4">
+                <input id="new-todo-input" type="text" placeholder="Add a priority or small win..." class="flex-1 glass-strong rounded-2xl px-4 py-2.5 text-sm outline-none" />
+                <button type="submit" class="btn-primary rounded-2xl px-4 py-2.5 text-sm font-semibold">Add</button>
+              </form>
+              <div class="flex flex-col gap-2">
+                ${d.todos.length === 0 ? `<div class="text-xs opacity-60 italic py-4 text-center">No priorities added yet for this day.</div>` : ''}
+                ${d.todos.map(t => `
+                  <div id="todo-row-${t.id}" class="glass-strong rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <button onclick="toggleTodo('${t.id}')" class="flex items-center gap-3 flex-1 text-left min-w-0">
+                      <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0" style="border-color: var(--accent); ${t.done ? 'background: var(--accent); color: #FBF7EF;' : ''}">
+                        ${t.done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>' : ''}
+                      </span>
+                      <span class="text-sm ${t.done ? 'line-through opacity-55' : ''}">${escapeHtml(t.text)}</span>
+                    </button>
+                    <button onclick="editTodo('${t.id}')" class="text-xs opacity-50 hover:opacity-100 px-1.5">Edit</button>
+                    <button onclick="deleteTodo('${t.id}')" class="text-xs opacity-50 hover:opacity-100 px-1.5">Del</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Multiple Pictures of the Day -->
+            <div class="glass rounded-3xl p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h2 class="font-head text-xl font-semibold">Pictures of the Day</h2>
+                  <p class="text-xs opacity-65">Upload multiple memories. Every photo feeds your 2027 Time Capsule.</p>
+                </div>
+                <label class="btn-primary rounded-2xl px-4 py-2 text-xs font-semibold cursor-pointer">
+                  Upload Photo(s)
+                  <input type="file" accept="image/*" multiple onchange="uploadDayPhotos(event)" class="hidden" />
+                </label>
+              </div>
+              ${d.photos.length === 0 ? `<div class="text-xs opacity-60 italic py-6 text-center border border-dashed border-black/15 rounded-2xl">No photos added for this day yet.</div>` : `
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-3">
+                  ${d.photos.map(p => `
+                    <div class="polaroid rounded-sm relative group">
+                      <img src="${p.dataUrl}" alt="Daily memory" class="w-full h-36 object-cover rounded-[2px]" />
+                      <div class="text-[11px] font-head italic opacity-75 mt-2 truncate">${escapeHtml(p.caption || selectedDate)}</div>
+                      <button onclick="deleteDayPhoto('${p.id}')" class="absolute top-2 right-2 bg-black/70 text-white rounded-full w-6 h-6 text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition">×</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- Right col: Day Measure, Song, Journal -->
+          <div class="flex flex-col gap-4 md:gap-5">
+            <div class="glass rounded-3xl p-5">
+              <h2 class="font-head text-xl font-semibold mb-1">Day Measure</h2>
+              <p class="text-xs opacity-65 mb-3">Feeds your Year in Dots map.</p>
+              <div class="grid grid-cols-1 gap-2">
+                ${moodOptions.map(m => `
+                  <button onclick="setDayMood('${m.id}')" class="rounded-2xl px-4 py-2.5 text-sm font-semibold flex items-center justify-between transition ${d.mood === m.id ? m.cls + ' shadow-md scale-[1.01]' : 'btn-ghost'}">
+                    <span>${m.label}</span>
+                    ${d.mood === m.id ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>' : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="glass rounded-3xl p-5">
+              <h2 class="font-head text-xl font-semibold mb-1">Song of the Day</h2>
+              <p class="text-xs opacity-65 mb-3">Saved for your monthly recap & 2027 Wrapped.</p>
+              <input type="text" value="${escapeHtml(d.song || '')}" placeholder="Song title — Artist" onchange="saveDaySong(this.value)" class="w-full glass-strong rounded-2xl px-3.5 py-2.5 text-sm outline-none" />
+            </div>
+
+            <div class="glass rounded-3xl p-5 flex-1">
+              <h2 class="font-head text-xl font-semibold mb-1">Daily Journal</h2>
+              <p class="text-xs opacity-65 mb-3">A soft place for today's thoughts.</p>
+              <textarea rows="6" placeholder="Write anything from your day..." onchange="saveDayJournal(this.value)" class="w-full glass-strong rounded-2xl p-3.5 text-sm outline-none resize-none">${escapeHtml(d.journal || '')}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeSelectedDate(iso) {
+      if (!iso) return;
+      selectedDate = iso;
+      updateHeaderStats();
+      renderToday(document.getElementById('view-container'));
+    }
+
+    function toggleHabit(id) {
+      const d = ensureDay(selectedDate);
+      const next = !d.habits[id];
+      d.habits[id] = next;
+      state.meta.points = Math.max(0, state.meta.points + (next ? 15 : -15));
+      saveState();
+      renderToday(document.getElementById('view-container'));
+      const card = document.getElementById(`habit-card-${id}`);
+      if (card) card.classList.add('bounce-tick');
+    }
+
+    function addHabitPrompt() {
+      if (state.habits.length >= 8) {
+        showToast('You can track up to 8 daily habits.');
+        return;
+      }
+      openModal(`
+        <h3 class="font-head text-2xl font-semibold mb-3">Add Daily Habit</h3>
+        <input id="modal-habit-title" type="text" placeholder="e.g. Drink 2L water" class="w-full glass-strong rounded-2xl px-4 py-3 text-sm outline-none mb-4" />
+        <button onclick="confirmAddHabit()" class="btn-primary w-full rounded-2xl py-2.5 text-sm font-semibold">Save Habit</button>
+      `);
+    }
+
+    function confirmAddHabit() {
+      const val = document.getElementById('modal-habit-title').value.trim();
+      if (!val) return;
+      state.habits.push({ id: uid('h'), title: val });
+      saveState();
+      closeModal();
+      renderToday(document.getElementById('view-container'));
+      showToast('Habit added');
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(h => h.id !== id);
+      saveState();
+      renderToday(document.getElementById('view-container'));
+      showToast('Habit removed');
+    }
+
+    function addTodo(e) {
+      e.preventDefault();
+      const inp = document.getElementById('new-todo-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      const d = ensureDay(selectedDate);
+      d.todos.push({ id: uid('t'), text, done: false });
+      inp.value = '';
+      saveState();
+      renderToday(document.getElementById('view-container'));
+    }
+
+    function toggleTodo(id) {
+      const d = ensureDay(selectedDate);
+      const item = d.todos.find(t => t.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      state.meta.points = Math.max(0, state.meta.points + (item.done ? 10 : -10));
+      const allDone = d.todos.length > 0 && d.todos.every(t => t.done);
+      if (item.done && allDone) {
+        state.meta.cleanSweeps = (state.meta.cleanSweeps || 0) + 1;
+        state.meta.points += 30;
+        fireConfetti();
+        setTimeout(() => openRewardSpinner(true), 250);
+      }
+      saveState();
+      renderToday(document.getElementById('view-container'));
+      const row = document.getElementById(`todo-row-${id}`);
+      if (row) row.classList.add('bounce-tick');
+    }
+
+    function editTodo(id) {
+      const d = ensureDay(selectedDate);
+      const item = d.todos.find(t => t.id === id);
+      if (!item) return;
+      openModal(`
+        <h3 class="font-head text-2xl font-semibold mb-3">Edit Priority</h3>
+        <input id="edit-todo-val" type="text" value="${escapeHtml(item.text)}" class="w-full glass-strong rounded-2xl px-4 py-3 text-sm outline-none mb-4" />
+        <button onclick="saveEditTodo('${id}')" class="btn-primary w-full rounded-2xl py-2.5 text-sm font-semibold">Save Changes</button>
+      `);
+    }
+
+    function saveEditTodo(id) {
+      const val = document.getElementById('edit-todo-val').value.trim();
+      const item = ensureDay(selectedDate).todos.find(t => t.id === id);
+      if (item && val) {
+        item.text = val;
+        saveState();
+        closeModal();
+        renderToday(document.getElementById('view-container'));
+      }
+    }
+
+    function deleteTodo(id) {
+      const d = ensureDay(selectedDate);
+      d.todos = d.todos.filter(t => t.id !== id);
+      saveState();
+      renderToday(document.getElementById('view-container'));
+    }
+
+    function setDayMood(mood) {
+      const d = ensureDay(selectedDate);
+      d.mood = d.mood === mood ? '' : mood;
+      saveState();
+      renderToday(document.getElementById('view-container'));
+      showToast(d.mood ? `Marked as ${getMoodLabel(d.mood)}` : 'Mood cleared');
+    }
+
+    function saveDaySong(val) {
+      ensureDay(selectedDate).song = val.trim();
+      saveState();
+      showToast('Song saved');
+    }
+
+    function saveDayJournal(val) {
+      ensureDay(selectedDate).journal = val;
+      saveState();
+    }
+
+    function compressImageFile(file, maxW = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadDayPhotos(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const d = ensureDay(selectedDate);
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file, 850, 0.7);
+          d.photos.push({ id: uid('ph'), dataUrl, caption: selectedDate });
+        } catch (err) {}
+      }
+      state.meta.points += files.length * 10;
+      saveState();
+      renderToday(document.getElementById('view-container'));
+      showToast(`${files.length} photo(s) added to Today & Time Capsule`);
+    }
+
+    function deleteDayPhoto(id) {
+      const d = ensureDay(selectedDate);
+      d.photos = d.photos.filter(p => p.id !== id);
+      saveState();
+      renderToday(document.getElementById('view-container'));
+      showToast('Photo removed');
+    }
+
+    function openRewardSpinner(fromSweep = false) {
+      const list = state.rewards.length ? state.rewards : ['Treat yourself to something soft today'];
+      const pick = list[Math.floor(Math.random() * list.length)];
+      openModal(`
+        <div class="text-center py-4">
+          <div class="text-xs uppercase tracking-[0.2em] font-bold opacity-65 mb-2">${fromSweep ? 'All Priorities Complete' : 'Random Reward Generator'}</div>
+          <h3 class="font-head text-3xl font-semibold mb-4" style="color: var(--accent);">You earned a treat</h3>
+          <div class="glass rounded-2xl p-6 mb-5 font-head italic text-xl">${escapeHtml(pick)}</div>
+          <div class="flex gap-2 justify-center">
+            <button onclick="openRewardSpinner()" class="btn-ghost rounded-2xl px-4 py-2 text-sm font-semibold">Spin Again</button>
+            <button onclick="closeModal()" class="btn-primary rounded-2xl px-5 py-2 text-sm font-semibold">Claim</button>
+          </div>
+        </div>
+      `);
+    }
+
+    /* =========================================================
+       2. GOALS VIEW
+    ========================================================= */
+    function renderGoals(vc) {
+      const totalPct = state.goals.length
+        ? Math.round(state.goals.reduce((s, g) => s + Math.min(100, (g.progress / (g.target || 100)) * 100), 0) / state.goals.length)
+        : 0;
+
+      vc.innerHTML = `
+        <div class="glass rounded-3xl p-6 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="font-head text-2xl sm:text-3xl font-semibold">2027 Goals</h2>
+            <p class="text-sm opacity-70 mt-1">Small, consistent steps add up quickly.</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <div class="text-[11px] uppercase tracking-wider opacity-60 font-semibold">Total Progress</div>
+              <div class="font-num text-4xl font-extrabold" style="color: var(--accent);">${totalPct}%</div>
+            </div>
+            <button onclick="openAddGoalModal()" class="btn-primary rounded-2xl px-4 py-2.5 text-sm font-semibold">+ Goal</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${state.goals.map(g => {
+            const pct = Math.min(100, Math.round((g.progress / (g.target || 100)) * 100));
+            return `
+              <div class="glass rounded-3xl p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-head text-xl font-semibold">${escapeHtml(g.title)}</h3>
+                    <button onclick="deleteGoal('${g.id}')" class="text-xs opacity-45 hover:opacity-100">Del</button>
+                  </div>
+                  <div class="font-num text-3xl font-extrabold mt-2" style="color: var(--accent);">${pct}%</div>
+                  <div class="h-2.5 rounded-full bg-black/10 overflow-hidden mt-2">
+                    <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background: var(--accent);"></div>
+                  </div>
+                  <textarea rows="2" placeholder="Milestone note..." onchange="updateGoalNote('${g.id}', this.value)" class="w-full glass-strong rounded-xl p-2.5 text-xs outline-none mt-3 resize-none">${escapeHtml(g.note || '')}</textarea>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <button onclick="stepGoal('${g.id}', -5)" class="btn-ghost flex-1 rounded-xl py-2 font-num font-bold">-5%</button>
+                  <button onclick="stepGoal('${g.id}', 5)" class="btn-primary flex-1 rounded-xl py-2 font-num font-bold">+5%</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function stepGoal(id, delta) {
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      g.progress = Math.max(0, Math.min(g.target || 100, g.progress + delta));
+      if (delta > 0) state.meta.points += 10;
+      if (g.progress === (g.target || 100)) fireConfetti();
+      saveState();
+      renderGoals(document.getElementById('view-container'));
+    }
+
+    function updateGoalNote(id, val) {
+      const g = state.goals.find(x => x.id === id);
+      if (g) { g.note = val; saveState(); }
+    }
+
+    function openAddGoalModal() {
+      openModal(`
+        <h3 class="font-head text-2xl font-semibold mb-3">Add 2027 Goal</h3>
+        <input id="modal-goal-title" type="text" placeholder="Goal title" class="w-full glass-strong rounded-2xl px-4 py-3 text-sm outline-none mb-4" />
+        <button onclick="confirmAddGoal()" class="btn-primary w-full rounded-2xl py-2.5 text-sm font-semibold">Add Goal</button>
+      `);
+    }
+
+    function confirmAddGoal() {
+      const title = document.getElementById('modal-goal-title').value.trim();
+      if (!title) return;
+      state.goals.push({ id: uid('g'), title, progress: 0, target: 100, unit: '%', note: '' });
+      saveState();
+      closeModal();
+      renderGoals(document.getElementById('view-container'));
+    }
+
+    function deleteGoal(id) {
+      state.goals = state.goals.filter(g => g.id !== id);
+      saveState();
+      renderGoals(document.getElementById('view-container'));
+    }
+
+    /* =========================================================
+       3. CALENDAR VIEW
+    ========================================================= */
+    function renderCalendar(vc) {
+      const { year, month } = calendarCursor;
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthLabel = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div class="min-h-[82px] rounded-2xl bg-black/[0.03]"></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const d = state.days[iso] || {};
+        const events = state.calendarEvents[iso] || [];
+        const moodCls = d.mood ? `mood-${d.mood}` : '';
+        cells += `
+          <button onclick="openDayEventModal('${iso}')" class="glass-strong rounded-2xl p-2 min-h-[82px] flex flex-col items-start justify-between text-left hover:scale-[1.02] transition">
+            <div class="w-full flex items-center justify-between">
+              <span class="font-num text-xs font-bold">${day}</span>
+              ${d.mood ? `<span class="w-2.5 h-2.5 rounded-full ${moodCls}"></span>` : ''}
+            </div>
+            <div class="w-full flex flex-col gap-0.5 mt-1">
+              ${events.slice(0, 2).map(ev => `<div class="text-[10px] truncate rounded px-1 py-0.5 bg-black/5">${escapeHtml(ev.title)}</div>`).join('')}
+              ${(d.photos && d.photos.length) ? `<div class="text-[9px] opacity-65">${d.photos.length} photo(s)</div>` : ''}
+            </div>
+          </button>
+        `;
+      }
+
+      vc.innerHTML = `
+        <div class="glass rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 class="font-head text-2xl font-semibold">${monthLabel}</h2>
+            <div class="flex gap-2">
+              <button onclick="shiftCal(-1)" class="btn-ghost rounded-xl px-3 py-1.5 text-sm font-semibold">Prev</button>
+              <button onclick="shiftCal(1)" class="btn-ghost rounded-xl px-3 py-1.5 text-sm font-semibold">Next</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-2 mb-2">
+            ${weekdays.map(w => `<div class="text-[11px] uppercase tracking-wider font-semibold opacity-60 text-center">${w}</div>`).join('')}
+          </div>
+          <div class="grid grid-cols-7 gap-2">${cells}</div>
+        </div>
+      `;
+    }
+
+    function shiftCal(delta) {
+      calendarCursor.month += delta;
+      if (calendarCursor.month < 0) { calendarCursor.month = 11; calendarCursor.year--; }
+      if (calendarCursor.month > 11) { calendarCursor.month = 0; calendarCursor.year++; }
+      renderCalendar(document.getElementById('view-container'));
+    }
+
+    function openDayEventModal(iso) {
+      const events = state.calendarEvents[iso] || [];
+      const d = state.days[iso] || {};
+      openModal(`
+        <div class="flex items-center justify-between mb-3 pr-8">
+          <h3 class="font-head text-2xl font-semibold">${iso}</h3>
+          <button onclick="closeModal(); selectedDate='${iso}'; navigate('today');" class="btn-ghost rounded-xl px-2.5 py-1 text-xs font-semibold">Open Day</button>
+        </div>
+        ${d.song ? `<div class="text-xs opacity-75 mb-2">Song: ${escapeHtml(d.song)}</div>` : ''}
+        <form onsubmit="addCalEvent(event, '${iso}')" class="flex gap-2 mb-4">
+          <input id="cal-ev-title" type="text" placeholder="Add a plan or reminder..." class="flex-1 glass-strong rounded-2xl px-3.5 py-2 text-sm outline-none" />
+          <button type="submit" class="btn-primary rounded-2xl px-4 py-2 text-sm font-semibold">Add</button>
+        </form>
+        <div class="flex flex-col gap-2">
+          ${events.length === 0 ? `<div class="text-xs opacity-60 italic">No plans saved for this day.</div>` : ''}
+          ${events.map(ev => `
+            <div class="glass-strong rounded-xl px-3 py-2 flex items-center justify-between text-sm">
+              <span>${escapeHtml(ev.title)}</span>
+              <button onclick="deleteCalEvent('${iso}', '${ev.id}')" class="text-xs opacity-50 hover:opacity-100">Del</button>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function addCalEvent(e, iso) {
+      e.preventDefault();
+      const val = document.getElementById('cal-ev-title').value.trim();
+      if (!val) return;
+      if (!state.calendarEvents[iso]) state.calendarEvents[iso] = [];
+      state.calendarEvents[iso].push({ id: uid('ev'), title: val });
+      saveState();
+      openDayEventModal(iso);
+      renderCalendar(document.getElementById('view-container'));
+    }
+
+    function deleteCalEvent(iso, id) {
+      state.calendarEvents[iso] = (state.calendarEvents[iso] || []).filter(e => e.id !== id);
+      saveState();
+      openDayEventModal(iso);
+      renderCalendar(document.getElementById('view-container'));
+    }
+
+    /* =========================================================
+       4. YEAR IN DOTS
+    ========================================================= */
+    function renderYearDots(vc) {
+      const start = new Date(2027, 0, 1);
+      const dots = [];
+      for (let i = 0; i < 365; i++) {
+        const cur = new Date(start);
+        cur.setDate(start.getDate() + i);
+        const iso = `2027-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        const d = state.days[iso] || {};
+        const cls = d.mood ? `mood-${d.mood}` : 'bg-black/10';
+        const tip = `${iso} • ${getMoodLabel(d.mood)}${d.song ? ' • ' + d.song : ''}`;
+        dots.push(`<button onclick="selectedDate='${iso}'; navigate('today');" title="${escapeHtml(tip)}" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full ${cls} transition hover:scale-125"></button>`);
+      }
+
+      vc.innerHTML = `
+        <div class="glass rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-head text-2xl sm:text-3xl font-semibold">2027 Year in Dots</h2>
+              <p class="text-xs opacity-65 mt-1">Click any dot to jump directly to that day.</p>
+            </div>
+            <div class="flex flex-wrap gap-3 text-[11px] font-semibold">
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full mood-legendary inline-block"></i>Legendary</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full mood-good inline-block"></i>Good</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full mood-normal inline-block"></i>Normal</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded-full mood-bad inline-block"></i>Bad</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 sm:gap-2">${dots.join('')}</div>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       5. CULTURE & LOGS
+    ========================================================= */
+    function renderCulture(vc) {
+      const songsList = Object.entries(state.days)
+        .filter(([, d]) => d.song && d.song.trim())
+        .sort((a, b) => b[0].localeCompare(a[0]));
+
+      vc.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
+          <!-- Cry Tracker -->
+          <div class="glass rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="font-head text-xl font-semibold">Cry Tracker</h2>
+                <p class="text-xs opacity-65">No shame, just honest data.</p>
+              </div>
+              <div class="font-num text-3xl font-extrabold" style="color: var(--accent);">${state.logs.cries.length}</div>
+            </div>
+            <form onsubmit="addCryLog(event)" class="flex flex-col sm:flex-row gap-2 mb-3">
+              <input id="cry-reason" type="text" placeholder="Optional reason or vibe..." class="flex-1 glass-strong rounded-2xl px-3.5 py-2 text-sm outline-none" />
+              <button type="submit" class="btn-primary rounded-2xl px-4 py-2 text-sm font-semibold">+1 Cry</button>
+            </form>
+            <div class="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
+              ${state.logs.cries.map(c => `
+                <div class="glass-strong rounded-xl px-3 py-2 text-xs flex justify-between items-center">
+                  <span><strong>${c.date}</strong> — ${escapeHtml(c.reason || 'Release cry')}</span>
+                  <button onclick="deleteLogItem('cries','${c.id}')" class="opacity-50 hover:opacity-100">Del</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Songs Archive -->
+          <div class="glass rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="font-head text-xl font-semibold">Songs Archive</h2>
+                <p class="text-xs opacity-65">Pulled automatically from Song of the Day.</p>
+              </div>
+              <div class="font-num text-3xl font-extrabold" style="color: var(--accent);">${songsList.length}</div>
+            </div>
+            <div class="flex flex-col gap-1.5 max-h-56 overflow-y-auto">
+              ${songsList.length === 0 ? `<div class="text-xs opacity-60 italic">Log a Song of the Day on the Today page.</div>` : ''}
+              ${songsList.map(([dt, d]) => `
+                <div class="glass-strong rounded-xl px-3 py-2 text-xs flex justify-between">
+                  <span class="font-semibold">${escapeHtml(d.song)}</span>
+                  <span class="opacity-60">${dt}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Movies Watched -->
+          <div class="glass rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-head text-xl font-semibold">Movies Watched</h2>
+              <span class="font-num text-2xl font-bold" style="color: var(--accent);">${state.logs.movies.length}</span>
+            </div>
+            <form onsubmit="addMediaLog(event, 'movies')" class="flex gap-2 mb-3">
+              <input id="movies-title" type="text" placeholder="Movie title" class="flex-1 glass-strong rounded-2xl px-3 py-2 text-sm outline-none" />
+              <input id="movies-rating" type="number" min="1" max="5" placeholder="1-5" class="w-16 glass-strong rounded-2xl px-2 py-2 text-sm outline-none text-center" />
+              <button type="submit" class="btn-primary rounded-2xl px-3.5 py-2 text-sm font-semibold">Add</button>
+            </form>
+            <div class="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
+              ${state.logs.movies.map(m => `
+                <div class="glass-strong rounded-xl px-3 py-2 text-xs flex justify-between items-center">
+                  <span><strong>${escapeHtml(m.title)}</strong> ${m.rating ? `• ${m.rating}/5` : ''}</span>
+                  <button onclick="deleteLogItem('movies','${m.id}')" class="opacity-50 hover:opacity-100">Del</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- TV Shows Completed -->
+          <div class="glass rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-head text-xl font-semibold">TV Shows Completed</h2>
+              <span class="font-num text-2xl font-bold" style="color: var(--accent);">${state.logs.tv.length}</span>
+            </div>
+            <form onsubmit="addMediaLog(event, 'tv')" class="flex gap-2 mb-3">
+              <input id="tv-title" type="text" placeholder="Show title" class="flex-1 glass-strong rounded-2xl px-3 py-2 text-sm outline-none" />
+              <input id="tv-rating" type="number" min="1" max="5" placeholder="1-5" class="w-16 glass-strong rounded-2xl px-2 py-2 text-sm outline-none text-center" />
+              <button type="submit" class="btn-primary rounded-2xl px-3.5 py-2 text-sm font-semibold">Add</button>
+            </form>
+            <div class="flex flex-col gap-1.5 max-h-48 overflow-y-auto">
+              ${state.logs.tv.map(m => `
+                <div class="glass-strong rounded-xl px-3 py-2 text-xs flex justify-between items-center">
+                  <span><strong>${escapeHtml(m.title)}</strong> ${m.rating ? `• ${m.rating}/5` : ''}</span>
+                  <button onclick="deleteLogItem('tv','${m.id}')" class="opacity-50 hover:opacity-100">Del</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Books Read -->
+          <div class="glass rounded-3xl p-5 lg:col-span-2">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-head text-xl font-semibold">Books Read</h2>
+              <span class="font-num text-2xl font-bold" style="color: var(--accent);">${state.logs.books.length}</span>
+            </div>
+            <form onsubmit="addBookLog(event)" class="flex flex-col sm:flex-row gap-2 mb-3">
+              <input id="book-title" type="text" placeholder="Book title" class="flex-1 glass-strong rounded-2xl px-3 py-2 text-sm outline-none" />
+              <input id="book-author" type="text" placeholder="Author" class="flex-1 glass-strong rounded-2xl px-3 py-2 text-sm outline-none" />
+              <input id="book-rating" type="number" min="1" max="5" placeholder="1-5" class="w-full sm:w-20 glass-strong rounded-2xl px-2 py-2 text-sm outline-none text-center" />
+              <button type="submit" class="btn-primary rounded-2xl px-4 py-2 text-sm font-semibold">Add</button>
+            </form>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${state.logs.books.map(b => `
+                <div class="glass-strong rounded-xl px-3 py-2.5 text-xs flex justify-between items-center">
+                  <div class="min-w-0">
+                    <div class="font-semibold truncate">${escapeHtml(b.title)}</div>
+                    <div class="opacity-65 truncate">${escapeHtml(b.author || '')} ${b.rating ? `• ${b.rating}/5` : ''}</div>
+                  </div>
+                  <button onclick="deleteLogItem('books','${b.id}')" class="opacity-50 hover:opacity-100 ml-2">Del</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addCryLog(e) {
+      e.preventDefault();
+      const reason = document.getElementById('cry-reason').value.trim();
+      state.logs.cries.unshift({ id: uid('cry'), date: getTodayISO(), reason });
+      saveState();
+      renderCulture(document.getElementById('view-container'));
+    }
+
+    function addMediaLog(e, key) {
+      e.preventDefault();
+      const title = document.getElementById(`${key}-title`).value.trim();
+      const rating = document.getElementById(`${key}-rating`).value;
+      if (!title) return;
+      state.logs[key].unshift({ id: uid(key), title, rating, date: getTodayISO() });
+      state.meta.points += 15;
+      saveState();
+      renderCulture(document.getElementById('view-container'));
+    }
+
+    function addBookLog(e) {
+      e.preventDefault();
+      const title = document.getElementById('book-title').value.trim();
+      const author = document.getElementById('book-author').value.trim();
+      const rating = document.getElementById('book-rating').value;
+      if (!title) return;
+      state.logs.books.unshift({ id: uid('bk'), title, author, rating, date: getTodayISO() });
+      state.meta.points += 25;
+      saveState();
+      renderCulture(document.getElementById('view-container'));
+    }
+
+    function deleteLogItem(key, id) {
+      state.logs[key] = state.logs[key].filter(x => x.id !== id);
+      saveState();
+      renderCulture(document.getElementById('view-container'));
+    }
+
+    /* =========================================================
+       6. BRAIN DUMP
+    ========================================================= */
+    function renderBrainDump(vc) {
+      const tags = ['All', 'Thought', 'Poem', 'Feeling', 'Photo', 'Chaos'];
+      const items = brainFilter === 'All' ? state.brainDump : state.brainDump.filter(i => i.tag === brainFilter);
+
+      vc.innerHTML = `
+        <div class="glass rounded-3xl p-5 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-head text-2xl font-semibold">Brain Dump</h2>
+              <p class="text-xs opacity-65">Zero rules. Thoughts, poems, feelings, photos, complete chaos.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${tags.map(t => `
+                <button onclick="brainFilter='${t}'; renderBrainDump(document.getElementById('view-container'));" class="rounded-full px-3 py-1 text-xs font-semibold ${brainFilter === t ? 'btn-primary' : 'btn-ghost'}">${t}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <form onsubmit="addBrainItem(event)" class="flex flex-col gap-2.5">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="bd-tag" class="glass-strong rounded-2xl px-3 py-2 text-sm outline-none">
+                <option>Thought</option>
+                <option>Poem</option>
+                <option>Feeling</option>
+                <option>Photo</option>
+                <option>Chaos</option>
+              </select>
+              <input id="bd-title" type="text" placeholder="Optional title..." class="flex-1 glass-strong rounded-2xl px-3.5 py-2 text-sm outline-none" />
+              <label class="btn-ghost rounded-2xl px-3.5 py-2 text-xs font-semibold cursor-pointer flex items-center justify-center">
+                Attach Photo
+                <input id="bd-photo" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+            <textarea id="bd-text" rows="3" placeholder="Let it all out..." class="w-full glass-strong rounded-2xl p-3.5 text-sm outline-none resize-none"></textarea>
+            <button type="submit" class="btn-primary self-end rounded-2xl px-5 py-2 text-sm font-semibold">Dump It</button>
+          </form>
+        </div>
+
+        <div class="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
+          ${items.length === 0 ? `<div class="glass rounded-3xl p-6 text-xs opacity-60 italic text-center">Nothing here yet. Let the chaos begin.</div>` : ''}
+          ${items.map(it => `
+            <div class="glass rounded-3xl p-4 break-inside-avoid">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] uppercase tracking-widest font-bold px-2.5 py-0.5 rounded-full bg-black/10">${escapeHtml(it.tag)}</span>
+                <button onclick="deleteBrainItem('${it.id}')" class="text-xs opacity-45 hover:opacity-100">Del</button>
+              </div>
+              ${it.title ? `<h3 class="font-head text-lg font-semibold mb-1">${escapeHtml(it.title)}</h3>` : ''}
+              ${it.photo ? `<img src="${it.photo}" class="w-full rounded-2xl mb-2 object-cover max-h-60" alt="Brain dump photo" />` : ''}
+              ${it.text ? `<p class="text-sm whitespace-pre-wrap leading-relaxed opacity-85">${escapeHtml(it.text)}</p>` : ''}
+              <div class="text-[10px] opacity-50 mt-2">${it.date}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function addBrainItem(e) {
+      e.preventDefault();
+      const tag = document.getElementById('bd-tag').value;
+      const title = document.getElementById('bd-title').value.trim();
+      const text = document.getElementById('bd-text').value.trim();
+      const photoInput = document.getElementById('bd-photo');
+      let photo = '';
+      if (photoInput.files && photoInput.files[0]) {
+        photo = await compressImageFile(photoInput.files[0], 700, 0.68);
+      }
+      if (!title && !text && !photo) return;
+      state.brainDump.unshift({ id: uid('bd'), tag, title, text, photo, date: getTodayISO() });
+      saveState();
+      renderBrainDump(document.getElementById('view-container'));
+      showToast('Added to Brain Dump');
+    }
+
+    function deleteBrainItem(id) {
+      state.brainDump = state.brainDump.filter(i => i.id !== id);
+      saveState();
+      renderBrainDump(document.getElementById('view-container'));
+    }
+
+    /* =========================================================
+       7. MONTHLY RESET & ACHIEVEMENTS
+    ========================================================= */
+    function renderMonthlyReset(vc) {
+      const list = state.achievements[selectedMonthKey] || [];
+      vc.innerHTML = `
+        <div class="glass rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="font-head text-2xl sm:text-3xl font-semibold">Monthly Reset</h2>
+              <p class="text-xs opacity-65 mt-1">Things you are proud of yourself for.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="month" value="${selectedMonthKey}" onchange="selectedMonthKey=this.value; renderMonthlyReset(document.getElementById('view-container'));" class="glass-strong rounded-xl px-3 py-1.5 text-sm outline-none" />
+              <button onclick="openMonthlyRecap()" class="btn-primary rounded-2xl px-4 py-2 text-xs font-bold uppercase tracking-wider">Play Recap</button>
+            </div>
+          </div>
+
+          <form onsubmit="addAchievement(event)" class="flex gap-2 mb-4">
+            <input id="ach-input" type="text" placeholder="I am proud of myself for..." class="flex-1 glass-strong rounded-2xl px-4 py-2.5 text-sm outline-none" />
+            <button type="submit" class="btn-primary rounded-2xl px-4 py-2.5 text-sm font-semibold">Add</button>
+          </form>
+
+          <div class="flex flex-col gap-2">
+            ${list.length === 0 ? `<div class="text-xs opacity-60 italic py-6 text-center">No proud moments logged for ${selectedMonthKey} yet.</div>` : ''}
+            ${list.map(a => `
+              <div class="glass-strong rounded-2xl px-4 py-3 flex items-center justify-between">
+                <span class="text-sm font-medium">${escapeHtml(a.text)}</span>
+                <button onclick="deleteAchievement('${a.id}')" class="text-xs opacity-50 hover:opacity-100">Del</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addAchievement(e) {
+      e.preventDefault();
+      const val = document.getElementById('ach-input').value.trim();
+      if (!val) return;
+      if (!state.achievements[selectedMonthKey]) state.achievements[selectedMonthKey] = [];
+      state.achievements[selectedMonthKey].push({ id: uid('ach'), text: val });
+      state.meta.points += 25;
+      saveState();
+      renderMonthlyReset(document.getElementById('view-container'));
+      fireConfetti();
+    }
+
+    function deleteAchievement(id) {
+      state.achievements[selectedMonthKey] = (state.achievements[selectedMonthKey] || []).filter(a => a.id !== id);
+      saveState();
+      renderMonthlyReset(document.getElementById('view-container'));
+    }
+
+    function openMonthlyRecap() {
+      fireConfetti();
+      const prefix = selectedMonthKey;
+      const monthDays = Object.entries(state.days).filter(([dt]) => dt.startsWith(prefix));
+      const habitsCount = monthDays.reduce((acc, [, d]) => acc + Object.values(d.habits || {}).filter(Boolean).length, 0);
+      const photosCount = monthDays.reduce((acc, [, d]) => acc + (d.photos?.length || 0), 0);
+      const criesCount = state.logs.cries.filter(c => c.date.startsWith(prefix)).length;
+      const achCount = (state.achievements[prefix] || []).length;
+
+      openModal(`
+        <div class="text-center py-3">
+          <div class="text-xs uppercase tracking-[0.2em] opacity-60 font-bold mb-1">${prefix} Recap</div>
+          <h3 class="font-head text-3xl font-semibold mb-5" style="color: var(--accent);">Look how far you came</h3>
+          <div class="grid grid-cols-2 gap-3 mb-5">
+            <div class="glass rounded-2xl p-4"><div class="font-num text-3xl font-extrabold">${habitsCount}</div><div class="text-[11px] uppercase opacity-65">Habits Ticked</div></div>
+            <div class="glass rounded-2xl p-4"><div class="font-num text-3xl font-extrabold">${achCount}</div><div class="text-[11px] uppercase opacity-65">Proud Moments</div></div>
+            <div class="glass rounded-2xl p-4"><div class="font-num text-3xl font-extrabold">${photosCount}</div><div class="text-[11px] uppercase opacity-65">Photos Saved</div></div>
+            <div class="glass rounded-2xl p-4"><div class="font-num text-3xl font-extrabold">${criesCount}</div><div class="text-[11px] uppercase opacity-65">Cries Logged</div></div>
+          </div>
+          <button onclick="closeModal()" class="btn-primary rounded-2xl px-6 py-2.5 text-sm font-semibold">Close Recap</button>
+        </div>
+      `);
+    }
+
+    /* =========================================================
+       8. STICKERS VAULT
+    ========================================================= */
+    function stickerSvg(shape) {
+      const icons = {
+        flower: '<circle cx="12" cy="12" r="3"/><path d="M12 2a3 3 0 013 3c0 1.6-1 2.5-3 3-2-.5-3-1.4-3-3a3 3 0 013-3zm0 20a3 3 0 01-3-3c0-1.6 1-2.5 3-3 2 .5 3 1.4 3 3a3 3 0 01-3 3zM2 12a3 3 0 013-3c1.6 0 2.5 1 3 3-.5 2-1.4 3-3 3a3 3 0 01-3-3zm20 0a3 3 0 01-3 3c-1.6 0-2.5-1-3-3 .5-2 1.4-3 3-3a3 3 0 013 3z"/>',
+        spark: '<path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>',
+        crown: '<path d="M3 18h18l-2-10-4.5 4L12 6l-2.5 6L5 8z"/>',
+        diamond: '<path d="M12 2l9 10-9 10-9-10z"/>',
+        arch: '<path d="M5 21V11a7 7 0 0114 0v10"/>',
+        check: '<path d="M5 13l4 4L19 7"/>',
+        frame: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/>',
+        book: '<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>',
+        drop: '<path d="M12 2.7l5.6 5.6a8 8 0 11-11.2 0z"/>',
+        camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3"/><path d="M8 7l2-3h4l2 3"/>',
+        star: '<path d="M12 2l3 6.5L22 9l-5 4.8 1.2 6.8L12 17.3 5.8 20.6 7 13.8 2 9l7-.5z"/>',
+        ribbon: '<circle cx="12" cy="9" r="5"/><path d="M9 14l-2 8 5-3 5 3-2-8"/>'
+      };
+      return `<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">${icons[shape] || icons.star}</svg>`;
+    }
+
+    function renderStickers(vc) {
+      const unlocked = state.meta.unlockedStickers;
+      vc.innerHTML = `
+        <div class="glass rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="font-head text-2xl sm:text-3xl font-semibold">Sticker Vault</h2>
+              <p class="text-xs opacity-65 mt-1">Minimalist editorial stamps unlocked as you live your 2027.</p>
+            </div>
+            <div class="font-num text-2xl font-extrabold" style="color: var(--accent);">${unlocked.length}/${STICKER_CATALOG.length}</div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+            ${STICKER_CATALOG.map(st => {
+              const isOpen = unlocked.includes(st.id);
+              return `
+                <div class="glass-strong rounded-3xl p-4 flex flex-col items-center text-center gap-2 transition ${isOpen ? 'opacity-100' : 'opacity-45 grayscale'}">
+                  <div class="w-16 h-16 rounded-full flex items-center justify-center ${isOpen ? 'btn-primary shadow-lg' : 'bg-black/10'}">${stickerSvg(st.shape)}</div>
+                  <div class="font-head font-semibold text-sm">${escapeHtml(st.name)}</div>
+                  <div class="text-[11px] opacity-70">${escapeHtml(st.desc)}</div>
+                  <span class="text-[10px] uppercase tracking-wider font-bold mt-1">${isOpen ? 'Unlocked' : 'Locked'}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       9. TIME CAPSULE & 2027 WRAPPED
+    ========================================================= */
+    function isCapsuleUnlocked() {
+      const now = new Date();
+      return state.settings.testUnlockCapsule || (now.getFullYear() >= 2027 && now.getMonth() === 11 && now.getDate() >= 31) || now.getFullYear() > 2027;
+    }
+
+    function renderCapsule(vc) {
+      const photos = getAllPhotos();
+      const target = new Date(2027, 11, 31, 0, 0, 0);
+      const diffDays = Math.max(0, Math.ceil((target - new Date()) / (1000 * 60 * 60 * 24)));
+      const open = isCapsuleUnlocked();
+
+      vc.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass rounded-3xl p-6 flex flex-col items-center text-center justify-center">
+            <div class="w-16 h-16 rounded-full flex items-center justify-center btn-primary mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                ${open ? '<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 019.9-1"/>' : '<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>'}
+              </svg>
+            </div>
+            <h2 class="font-head text-3xl font-semibold">2027 Time Capsule</h2>
+            <p class="text-sm opacity-75 mt-2 max-w-sm">Contains <strong>${photos.length}</strong> photo(s) uploaded across your year. Sealed until December 31, 2027.</p>
+            <div class="font-num text-4xl font-extrabold my-4" style="color: var(--accent);">${open ? 'OPEN' : diffDays + 'd left'}</div>
+            ${open ? `
+              <button onclick="openWrappedModal()" class="btn-primary rounded-2xl px-6 py-2.5 text-sm font-semibold">Open Photo Vault</button>
+            ` : `
+              <div class="text-xs opacity-60">Tip: You can toggle "Secret Preview / Test Unlock" inside Settings if you want to peek early.</div>
+            `}
+          </div>
+
+          <div class="glass rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-xs uppercase tracking-[0.2em] opacity-60 font-bold mb-1">End of Year Experience</div>
+              <h2 class="font-head text-3xl font-semibold mb-2">2027 Yearly Wrapped</h2>
+              <p class="text-sm opacity-75 mb-5">A slide-by-slide celebration of your habits, streaks, moods, songs, cries, books, movies, TV shows, proudest moments, and unlocked stickers.</p>
+            </div>
+            <button onclick="openWrappedModal()" class="btn-primary rounded-2xl py-3 text-sm font-bold uppercase tracking-wider">Launch 2027 Wrapped</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openWrappedModal() {
+      wrappedIndex = 0;
+      renderWrappedSlide();
+    }
+
+    function renderWrappedSlide() {
+      const photos = getAllPhotos();
+      const moods = { legendary: 0, good: 0, normal: 0, bad: 0 };
+      Object.values(state.days).forEach(d => { if (d.mood && moods[d.mood] !== undefined) moods[d.mood]++; });
+      const slides = [
+        `<div class="text-center py-6"><div class="text-xs uppercase tracking-[0.22em] opacity-60 mb-2">2027 Wrapped</div><h3 class="font-head text-4xl font-semibold" style="color: var(--accent);">Your Year to ${escapeHtml(state.profile.word)}</h3><p class="text-sm opacity-75 mt-3">Amaira, here is everything you carried through 2027.</p></div>`,
+        `<div class="text-center py-6"><div class="text-xs uppercase tracking-[0.22em] opacity-60 mb-2">Consistency</div><div class="font-num text-6xl font-extrabold" style="color: var(--accent);">${getTotalHabitsDone()}</div><p class="text-sm mt-2">Total habits completed • ${state.meta.points} points earned</p></div>`,
+        `<div class="text-center py-6"><div class="text-xs uppercase tracking-[0.22em] opacity-60 mb-2">Day Measure</div><div class="grid grid-cols-2 gap-2.5 mt-3"><div class="glass rounded-2xl p-3"><div class="font-num text-2xl">${moods.legendary}</div><div class="text-[11px]">Legendary</div></div><div class="glass rounded-2xl p-3"><div class="font-num text-2xl">${moods.good}</div><div class="text-[11px]">Good</div></div><div class="glass rounded-2xl p-3"><div class="font-num text-2xl">${moods.normal}</div><div class="text-[11px]">Normal</div></div><div class="glass rounded-2xl p-3"><div class="font-num text-2xl">${moods.bad}</div><div class="text-[11px]">Bad</div></div></div></div>`,
+        `<div class="text-center py-6"><div class="text-xs uppercase tracking-[0.22em] opacity-60 mb-2">Culture & Honest Heart</div><p class="font-head text-2xl mt-2">${state.logs.movies.length} movies • ${state.logs.tv.length} shows • ${state.logs.books.length} books</p><p class="text-sm opacity-75 mt-2">${state.logs.cries.length} honest cries logged • ${state.meta.unlockedStickers.length} stickers unlocked</p></div>`,
+        `<div class="text-center py-4"><div class="text-xs uppercase tracking-[0.22em] opacity-60 mb-2">Time Capsule Collage</div>${isCapsuleUnlocked() ? (photos.length ? `<div class="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto">${photos.map(p => `<img src="${p.dataUrl}" class="w-full h-20 object-cover rounded-lg"/>`).join('')}</div>` : `<p class="text-sm opacity-70 py-8">No photos uploaded yet.</p>`) : `<p class="text-sm opacity-75 py-8">Sealed until Dec 31, 2027 (${photos.length} photos waiting inside).</p>`}</div>`
+      ];
+
+      openModal(`
+        ${slides[wrappedIndex]}
+        <div class="flex items-center justify-between pt-4 border-t border-black/10">
+          <button onclick="wrappedIndex=Math.max(0,wrappedIndex-1);renderWrappedSlide();" class="btn-ghost rounded-xl px-4 py-1.5 text-xs font-semibold">Prev</button>
+          <span class="font-num text-xs opacity-65">${wrappedIndex + 1}/${slides.length}</span>
+          ${wrappedIndex < slides.length - 1
+            ? `<button onclick="wrappedIndex++;renderWrappedSlide();" class="btn-primary rounded-xl px-4 py-1.5 text-xs font-semibold">Next</button>`
+            : `<button onclick="closeModal();fireConfetti();" class="btn-primary rounded-xl px-4 py-1.5 text-xs font-semibold">Finish</button>`}
+        </div>
+      `);
+    }
+
+    /* =========================================================
+       10. SETTINGS & CUSTOMIZE
+    ========================================================= */
+    function renderSettings(vc) {
+      vc.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass rounded-3xl p-5 flex flex-col gap-4">
+            <h2 class="font-head text-2xl font-semibold">Theme & Fonts</h2>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setPreset('maroon')" class="btn-ghost rounded-2xl px-4 py-2 text-xs font-semibold">Maroon & Beige</button>
+              <button onclick="setPreset('sage')" class="btn-ghost rounded-2xl px-4 py-2 text-xs font-semibold">Sage & Beige</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-semibold">Color 1 <input type="color" value="${state.settings.color1}" onchange="setCustomColor(1, this.value)" class="ml-1 rounded"/></label>
+              <label class="text-xs font-semibold">Color 2 <input type="color" value="${state.settings.color2}" onchange="setCustomColor(2, this.value)" class="ml-1 rounded"/></label>
+            </div>
+            <div>
+              <label class="text-xs font-semibold block mb-1">Font Pairing</label>
+              <select onchange="state.settings.fontPack=this.value;applyThemeAndFonts();saveState();" class="w-full glass-strong rounded-2xl px-3.5 py-2 text-sm outline-none">
+                <option value="editorial" ${state.settings.fontPack === 'editorial' ? 'selected' : ''}>Fraunces + Manrope + Doto</option>
+                <option value="playfair" ${state.settings.fontPack === 'playfair' ? 'selected' : ''}>Playfair Display + Inter + Space Mono</option>
+                <option value="cormorant" ${state.settings.fontPack === 'cormorant' ? 'selected' : ''}>Cormorant Garamond + DM Sans + Doto</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold block mb-1">Upload Custom Background Theme</label>
+              <div class="flex gap-2">
+                <input type="file" accept="image/*" onchange="uploadCustomBg(event)" class="text-xs flex-1" />
+                ${state.settings.customBgUrl ? `<button onclick="state.settings.customBgUrl='';applyThemeAndFonts();saveState();renderSettings(document.getElementById('view-container'));" class="btn-ghost rounded-xl px-3 py-1 text-xs">Clear</button>` : ''}
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold pt-2 border-t border-black/10 cursor-pointer">
+              <input type="checkbox" ${state.settings.testUnlockCapsule ? 'checked' : ''} onchange="state.settings.testUnlockCapsule=this.checked;saveState();" />
+              Secret Preview: Test Unlock 2027 Time Capsule
+            </label>
+          </div>
+
+          <div class="glass rounded-3xl p-5 flex flex-col gap-4">
+            <h2 class="font-head text-2xl font-semibold">Manage Pages & Rewards</h2>
+            <div>
+              <div class="text-xs font-semibold mb-1.5">Add Custom Page to Sidebar</div>
+              <form onsubmit="addCustomPage(event)" class="flex gap-2">
+                <input id="cp-title" type="text" placeholder="e.g. Skincare, Affirmations" class="flex-1 glass-strong rounded-2xl px-3 py-2 text-sm outline-none" />
+                <button type="submit" class="btn-primary rounded-2xl px-4 py-2 text-xs font-semibold">Add Page</button>
+              </form>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                ${state.customPages.map(cp => `
+                  <span class="glass-strong rounded-full px-3 py-1 text-xs flex items-center gap-1.5">
+                    ${escapeHtml(cp.title)}
+                    <button onclick="deleteCustomPage('${cp.id}')" class="opacity-60 hover:opacity-100">×</button>
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-black/10">
+              <div class="text-xs font-semibold mb-1.5">Random Reward Generator List</div>
+              <form onsubmit="addRewardItem(event)" class="flex gap-2 mb-2">
+                <input id="rw-input" type="text" placeholder="Add a reward idea..." class="flex-1 glass-strong rounded-2xl px-3 py-2 text-sm outline-none" />
+                <button type="submit" class="btn-primary rounded-2xl px-4 py-2 text-xs font-semibold">Add</button>
+              </form>
+              <div class="flex flex-col gap-1 max-h-36 overflow-y-auto">
+                ${state.rewards.map((rw, idx) => `
+                  <div class="glass-strong rounded-xl px-3 py-1.5 text-xs flex justify-between items-center">
+                    <span>${escapeHtml(rw)}</span>
+                    <button onclick="deleteRewardItem(${idx})" class="opacity-50 hover:opacity-100">Del</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-black/10 flex flex-wrap gap-2">
+              <button onclick="exportBackup()" class="btn-ghost rounded-xl px-3.5 py-2 text-xs font-semibold">Export JSON Backup</button>
+              <button onclick="resetAllData()" class="btn-ghost rounded-xl px-3.5 py-2 text-xs font-semibold text-red-700">Clear All Data</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setPreset(p) {
+      state.settings.themePreset = p;
+      applyThemeAndFonts();
+      saveState();
+      showToast('Theme updated');
+    }
+
+    function setCustomColor(num, val) {
+      state.settings.themePreset = 'custom';
+      if (num === 1) state.settings.color1 = val;
+      else state.settings.color2 = val;
+      applyThemeAndFonts();
+      saveState();
+    }
+
+    async function uploadCustomBg(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state.settings.customBgUrl = await compressImageFile(f, 1280, 0.72);
+      applyThemeAndFonts();
+      saveState();
+      renderSettings(document.getElementById('view-container'));
+    }
+
+    function addCustomPage(e) {
+      e.preventDefault();
+      const title = document.getElementById('cp-title').value.trim();
+      if (!title) return;
+      state.customPages.push({ id: uid('cp'), title, content: '' });
+      saveState();
+      renderNav();
+      renderSettings(document.getElementById('view-container'));
+      showToast(`Page "${title}" added`);
+    }
+
+    function deleteCustomPage(id) {
+      state.customPages = state.customPages.filter(p => p.id !== id);
+      saveState();
+      renderNav();
+      renderSettings(document.getElementById('view-container'));
+    }
+
+    function renderCustomPage(vc, id) {
+      const cp = state.customPages.find(p => p.id === id);
+      if (!cp) return navigate('today');
+      vc.innerHTML = `
+        <div class="glass rounded-3xl p-6">
+          <h2 class="font-head text-2xl sm:text-3xl font-semibold mb-3">${escapeHtml(cp.title)}</h2>
+          <textarea rows="14" placeholder="Write anything in your custom page..." onchange="saveCustomPageContent('${id}', this.value)" class="w-full glass-strong rounded-2xl p-4 text-sm outline-none resize-y">${escapeHtml(cp.content || '')}</textarea>
+        </div>
+      `;
+    }
+
+    function saveCustomPageContent(id, val) {
+      const cp = state.customPages.find(p => p.id === id);
+      if (cp) { cp.content = val; saveState(); showToast('Saved'); }
+    }
+
+    function addRewardItem(e) {
+      e.preventDefault();
+      const v = document.getElementById('rw-input').value.trim();
+      if (!v) return;
+      state.rewards.push(v);
+      saveState();
+      renderSettings(document.getElementById('view-container'));
+    }
+
+    function deleteRewardItem(idx) {
+      state.rewards.splice(idx, 1);
+      saveState();
+      renderSettings(document.getElementById('view-container'));
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `2027-bloom-backup-${getTodayISO()}.json`;
+      a.click();
+    }
+
+    function resetAllData() {
+      openModal(`
+        <h3 class="font-head text-2xl font-semibold mb-2">Clear all planner data?</h3>
+        <p class="text-sm opacity-75 mb-5">This resets your browser storage back to a fresh 2027 BLOOM planner.</p>
+        <div class="flex gap-2 justify-end">
+          <button onclick="closeModal()" class="btn-ghost rounded-xl px-4 py-2 text-sm font-semibold">Cancel</button>
+          <button onclick="localStorage.removeItem('${STORAGE_KEY}'); state=JSON.parse(JSON.stringify(DEFAULT_STATE)); closeModal(); applyThemeAndFonts(); renderNav(); updateHeaderStats(); navigate('today'); showToast('Planner reset');" class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold">Reset</button>
+        </div>
+      `);
+    }
+
+    /* =========================================================
+       INIT
+    ========================================================= */
+    window.onload = function () {
+      applyThemeAndFonts();
+      renderNav();
+      updateHeaderStats();
+      renderView();
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Browser-safe Supabase publishable key. Row Level Security protects planner rows.
+    const BLOOM_SUPABASE_URL = 'https://zkmmiuemwiudghjaoral.supabase.co';
+    const BLOOM_SUPABASE_KEY = 'sb_publishable_7-eK9tQZ5PHbYTNKtpUUhw_sBXQPhxp';
+    const bloomClient = window.supabase.createClient(BLOOM_SUPABASE_URL, BLOOM_SUPABASE_KEY);
+    let bloomUserId = null;
+    let bloomSaveTimer = null;
+    let bloomApplyingRemote = false;
+    let bloomChannel = null;
+
+    function authMessage(message, isError=false) {
+      const el = document.getElementById('cloud-auth-message');
+      if (el) { el.textContent = message; el.style.color = isError ? '#a21d2b' : '#4E6455'; }
+    }
+    function setAuthBusy(busy) {
+      ['cloud-signin','cloud-signup'].forEach(id => {
+        const b = document.getElementById(id); if (b) b.disabled = busy;
+      });
+    }
+    async function bloomSignIn() {
+      const email = document.getElementById('cloud-email').value.trim();
+      const password = document.getElementById('cloud-password').value;
+      if (!email || !password) return authMessage('Enter your email and password.', true);
+      setAuthBusy(true); authMessage('Signing in…');
+      const { error } = await bloomClient.auth.signInWithPassword({ email, password });
+      setAuthBusy(false);
+      if (error) authMessage(error.message, true);
+    }
+    async function bloomSignUp() {
+      const email = document.getElementById('cloud-email').value.trim();
+      const password = document.getElementById('cloud-password').value;
+      if (!email || !password) return authMessage('Enter your email and choose a password.', true);
+      if (password.length < 6) return authMessage('Use a password with at least 6 characters.', true);
+      setAuthBusy(true); authMessage('Creating your account…');
+      const { data, error } = await bloomClient.auth.signUp({ email, password });
+      setAuthBusy(false);
+      if (error) return authMessage(error.message, true);
+      if (!data.session) authMessage('Account created. Check your email for the confirmation link, then return here and sign in.');
+      else authMessage('Account created. Loading your planner…');
+    }
+    function queueCloudSave() {
+      if (!bloomUserId || bloomApplyingRemote) return;
+      clearTimeout(bloomSaveTimer);
+      bloomSaveTimer = setTimeout(saveBloomToCloud, 900);
+    }
+    async function saveBloomToCloud() {
+      if (!bloomUserId || bloomApplyingRemote) return;
+      const snapshot = JSON.parse(JSON.stringify(state));
+      const { error } = await bloomClient.from('planner_data').upsert({
+        user_id: bloomUserId, data: snapshot, updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+      if (error) authMessage('Cloud sync issue: ' + error.message, true);
+      else authMessage('Synced to your account.');
+    }
+    async function loadBloomFromCloud(userId) {
+      bloomUserId = userId;
+      const { data, error } = await bloomClient.from('planner_data').select('data').eq('user_id', userId).maybeSingle();
+      if (error) { authMessage('Could not load planner: ' + error.message, true); return false; }
+      if (data && data.data) {
+        bloomApplyingRemote = true;
+        state = deepMerge(JSON.parse(JSON.stringify(DEFAULT_STATE)), data.data);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applyThemeAndFonts(); renderNav(); updateHeaderStats(); renderView();
+        bloomApplyingRemote = false;
+      } else {
+        // First sign-in: this account has no cloud copy yet, so seed it from this device.
+        await saveBloomToCloud();
+      }
+      document.getElementById('cloud-auth-screen').style.display = 'none';
+      bloomChannel = bloomClient.channel('bloom-planner-' + userId)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'planner_data', filter: 'user_id=eq.' + userId }, payload => {
+          if (!payload.new || !payload.new.data) return;
+          bloomApplyingRemote = true;
+          state = deepMerge(JSON.parse(JSON.stringify(DEFAULT_STATE)), payload.new.data);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          applyThemeAndFonts(); renderNav(); updateHeaderStats(); renderView();
+          bloomApplyingRemote = false;
+        }).subscribe();
+      return true;
+    }
+    async function bloomAuthChanged(event, session) {
+      if (session && session.user) await loadBloomFromCloud(session.user.id);
+      else {
+        bloomUserId = null;
+        document.getElementById('cloud-auth-screen').style.display = 'flex';
+      }
+    }
+    document.getElementById('cloud-signin').addEventListener('click', bloomSignIn);
+    document.getElementById('cloud-signup').addEventListener('click', bloomSignUp);
+    document.getElementById('cloud-password').addEventListener('keydown', e => { if (e.key === 'Enter') bloomSignIn(); });
+    bloomClient.auth.onAuthStateChange((event, session) => { if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') setTimeout(() => bloomAuthChanged(event, session), 0); });
+  </script>
+</body>
+</html>
